@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json"><title>Chess Coach</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#1c293b;--muted:#a9b7ca;--accent:#64d6a2;--light:#e8d8b8;--dark:#8b684d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7fb;font:16px system-ui,-apple-system,sans-serif}
+header{padding:20px 16px 12px;max-width:760px;margin:auto}h1{font-size:24px;margin:0}header p{margin:5px 0;color:var(--muted);font-size:14px}
+main{max-width:760px;margin:auto;padding:8px 14px 40px;display:grid;gap:14px}
+.panel{background:var(--panel);border:1px solid #314057;border-radius:18px;padding:14px}
+.tabs{display:flex;gap:8px;overflow:auto}.tab,button{border:0;border-radius:12px;padding:11px 13px;background:#30415a;color:#fff;font-weight:650}
+.tab.active,button.primary{background:var(--accent);color:#10251c}.tab{white-space:nowrap}
+.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:520px;margin:12px auto;border:3px solid #34445b;border-radius:7px;overflow:hidden;touch-action:manipulation}
+.square{aspect-ratio:1;border:0;border-radius:0;padding:0;display:grid;place-items:center;font-size:clamp(26px,8vw,52px);line-height:1}
+.square.light{background:var(--light);color:#171717}.square.dark{background:var(--dark);color:#fff}
+.square.selected{outline:4px solid #f6d34a;outline-offset:-4px}.square.target{box-shadow:inset 0 0 0 5px #64d6a2}
+.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.status{color:var(--muted);text-align:center;min-height:24px}
+h2{font-size:18px;margin:0 0 10px}.small{font-size:13px;color:var(--muted);line-height:1.45}
+input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #465872;background:#111c2b;color:white;margin:6px 0 10px;font:inherit}
+.result{background:#111c2b;padding:12px;border-radius:12px;margin-top:10px;white-space:pre-wrap;line-height:1.5}
+.moves{display:flex;flex-wrap:wrap;gap:6px}.move{background:#30415a;border-radius:8px;padding:6px 9px;font-size:14px}
+.hidden{display:none!important}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+button:disabled{opacity:.4}.pill{font-size:12px;color:#10251c;background:var(--accent);border-radius:30px;padding:4px 8px}
+footer{max-width:760px;margin:auto;padding:0 16px 28px;color:var(--muted);font-size:12px}
+</style></head>
+<body>
+<header><h1>♟ Chess Coach</h1><p>Seu treinador de xadrez para celular</p></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-tab="analisar">Analisar</button><button class="tab" data-tab="treinar">Treinar</button><button class="tab" data-tab="posicao">Montar posição</button><button class="tab" data-tab="ajuda">Como instalar</button>
+</nav>
+<section id="analisar" class="panel">
+<h2>Tabuleiro de análise <span class="pill">modo estudo</span></h2>
+<div class="status" id="turn">Brancas jogam</div><div class="board" id="board"></div>
+<div class="controls"><button id="undo">Desfazer</button><button id="reset">Início</button><button class="primary" id="analyze">Analisar melhor lance</button></div>
+<div class="result" id="analysis">Faça lances no tabuleiro e toque em “Analisar melhor lance”. A análise online precisa de internet.</div>
+<div class="small" style="margin-top:9px">Toque numa peça e depois na casa de destino. A análise consulta a avaliação pública do Lichess quando disponível.</div>
+</section>
+<section id="treinar" class="panel hidden">
+<h2>Treino rápido</h2><p class="small">Treine princípios que ajudam a encontrar bons lances. Esta versão oferece exercícios guiados; não joga partidas por você.</p>
+<div class="result" id="lesson">Desenvolva cavalos e bispos, dispute o centro e proteja seu rei antes de iniciar ataques.</div>
+<div class="controls"><button id="nextLesson" class="primary">Próxima dica</button></div>
+</section>
+<section id="posicao" class="panel hidden">
+<h2>Importar uma posição</h2><p class="small">Cole um FEN para analisar uma posição de uma partida ou use o editor abaixo. Para uma captura de tela do Chess Clash, você também pode enviá-la aqui na conversa para eu ajudar a identificar as peças.</p>
+<label for="fen">FEN</label><textarea id="fen" rows="3" spellcheck="false">rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1</textarea>
+<div class="controls"><button class="primary" id="loadFen">Carregar posição</button><button id="copyFen">Copiar FEN atual</button></div><div class="result" id="fenMsg">O FEN descreve as peças, o lado a jogar e os direitos de roque.</div>
+</section>
+<section id="ajuda" class="panel hidden">
+<h2>Instalar no iPhone</h2>
+<ol class="small"><li>Publique esta pasta num serviço de hospedagem HTTPS (por exemplo, GitHub Pages).</li><li>Abra o endereço publicado no Safari.</li><li>Toque em Compartilhar → “Adicionar à Tela de Início”.</li><li>Abra o ícone Chess Coach como um aplicativo.</li></ol>
+<p class="small">O arquivo precisa estar hospedado em HTTPS para a instalação PWA. A análise online requer conexão com a internet.</p>
+</section>
+</main>
+<footer>Ferramenta de estudo independente, não afiliada ao Chess Clash. Use análise e dicas fora de partidas competitivas quando as regras do jogo proibirem assistência externa.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), game=new Chess();
+const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
+let selected=null,history=[],lessons=0;
+function render(){
+ const board=$('#board');board.innerHTML='';
+ const b=game.board();
+ b.forEach((row,r)=>row.forEach((p,c)=>{
+  const sq=document.createElement('button');sq.className='square '+((r+c)%2?'dark':'light');
+  const name='abcdefgh'[c]+(8-r);sq.dataset.sq=name;
+  if(p)sq.textContent=glyph[p.color+p.type];
+  if(selected===name)sq.classList.add('selected');
+  if(selected && game.moves({square:selected,verbose:true}).some(m=>m.to===name))sq.classList.add('target');
+  sq.onclick=()=>tap(name);board.appendChild(sq);
+ }));
+ $('#turn').textContent=game.isCheckmate()?'Xeque-mate!':game.isDraw()?'Empate':(game.turn()==='w'?'Brancas':'Pretas')+' jogam'+(game.isCheck()?' · xeque':'');
+}
+function tap(sq){
+ if(selected){let m=game.move({from:selected,to:sq,promotion:'q'});if(m){history.push(m);selected=null;render();$('#analysis').textContent='Posição atualizada. Toque em “Analisar melhor lance”.';return}}
+ const p=game.get(sq);selected=p&&p.color===game.turn()?sq:null;render();
+}
+$('#undo').onclick=()=>{game.undo();selected=null;render()};
+$('#reset').onclick=()=>{game.reset();history=[];selected=null;render();$('#analysis').textContent='Partida reiniciada.'};
+$('#analyze').onclick=async()=>{
+ const out=$('#analysis');out.textContent='Consultando avaliação…';
+ try{
+  const fen=encodeURIComponent(game.fen());
+  const res=await fetch('https://lichess.org/api/cloud-eval?fen='+fen+'&multiPv=3&variant=standard');
+  if(!res.ok)throw Error('Posição ainda não encontrada no banco de análises.');
+  const data=await res.json();
+  let lines=(data.pvs||[]).map((pv,i)=>{let tmp=new Chess(game.fen()), san=[];pv.moves.split(' ').slice(0,8).forEach(u=>{let m=tmp.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(m)san.push(m.san)});return (i+1)+'. '+san.join(' ')+' — '+(pv.cp!==undefined?(pv.cp/100).toFixed(2)+' peões':('mate em '+pv.mate));});
+  out.textContent='Avaliação do Lichess · profundidade '+(data.depth||'?')+'\\n'+(lines.join('\\n')||'Sem variantes disponíveis.')+'\\n\\nA avaliação é uma referência; confirme se o lance faz sentido na partida.';
+ }catch(e){out.textContent='Não foi possível obter análise automática: '+e.message+'\\n\\nTente novamente com internet ou envie uma captura/FEN para análise na conversa.'}
+};
+$('#loadFen').onclick=()=>{try{let f=$('#fen').value.trim();if(!game.load(f))throw Error();selected=null;history=[];render();$('#fenMsg').textContent='Posição carregada com sucesso.';$('#analysis').textContent='Posição importada. Toque em Analisar melhor lance.'}catch(e){$('#fenMsg').textContent='FEN inválido. Confira a notação e tente novamente.'}};
+$('#copyFen').onclick=async()=>{try{await navigator.clipboard.writeText(game.fen());$('#fenMsg').textContent='FEN copiado.'}catch(e){$('#fenMsg').textContent=game.fen()}};
+const tips=[
+'Controle o centro com peões em e4/d4 (ou e5/d5) e desenvolva as peças menores.',
+'Evite mover a mesma peça várias vezes na abertura sem uma razão tática.',
+'Faça o roque cedo quando for seguro: ele protege o rei e conecta as torres.',
+'Antes de cada lance, procure xeques, capturas e ameaças do adversário.',
+'Não deixe peças sem defesa. Verifique o que o adversário pode capturar após seu lance.',
+'Ative as torres em colunas abertas e procure dobrá-las quando possível.'
+];
+$('#nextLesson').onclick=()=>{$('#lesson').textContent=tips[lessons%tips.length];lessons++};
+document.querySelectorAll('.tab').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('main section').forEach(x=>x.classList.toggle('hidden',x.id!==btn.dataset.tab))});
+render();
+</script></body></html>

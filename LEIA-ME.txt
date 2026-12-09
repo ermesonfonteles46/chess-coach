@@ -1,0 +1,17 @@
+CHESS COACH — protótipo PWA em português
+
+Arquivos:
+- index.html: aplicativo
+- manifest.json: metadados para instalação
+- sw.js: cache básico/offline
+
+Como publicar:
+1. Envie os três arquivos para um serviço de hospedagem HTTPS (ex.: GitHub Pages).
+2. Abra a URL no Safari do iPhone.
+3. Compartilhar > Adicionar à Tela de Início.
+
+Limitações desta versão:
+- Análise depende da API pública de avaliação do Lichess; algumas posições não terão análise em cache.
+- Importação de posição via FEN. A leitura automática de screenshots ainda não está implementada.
+- Treino contém dicas guiadas, não um banco completo de exercícios.
+- Não interage com o Chess Clash nem fornece assistência oculta durante partidas competitivas.
